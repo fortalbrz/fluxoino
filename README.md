@@ -36,7 +36,7 @@ LCD, valve and network are optional: see [Configuration](#configuration).
 1. Wire the components ([Wiring](#wiring)).
 2. Install the libraries and the CH340 driver ([Build and upload](#build-and-upload)).
 3. Upload [fluxoino_wiring_test](fluxoino_wiring_test/fluxoino_wiring_test.ino), open the serial monitor at 9600 baud and test each component.
-4. Set your addresses in [fluxoino/config.h](fluxoino/config.h): at least `MQTT_BROKER_ADDRESS` and `DEVICE_IP_ADDRESS`.
+4. Set your addresses in [fluxoino/config.h](fluxoino/config.h): at least `MQTT_BROKER_ADDRESS` and `DEVICE_IP_ADDRESS`. If your broker has a password, [create `secrets.h`](#broker-with-user-and-password).
 5. Upload [fluxoino](fluxoino/fluxoino.ino). The device **Fluxoino** shows up in Home Assistant.
 
 No network? Set `USE_HOME_ASSISTANT` to `false` and skip the network steps ([example](#standalone-watchdog-no-network)).
@@ -314,13 +314,18 @@ All entities become *unavailable* when fluxoino loses its connection. The watchd
 
 ### Broker with user and password
 
-Fluxoino connects without credentials. If your broker asks for them (the Mosquitto add-on does), change the last line of `setupNetwork()` in `fluxoino.ino`:
+If your broker asks for a login (the Mosquitto add-on does), copy [fluxoino/secrets.example.h](fluxoino/secrets.example.h) to `fluxoino/secrets.h` and fill it in:
 
 ```cpp
-mqtt.begin(MQTT_BROKER_ADDRESS, "user", "password");  // up to 50 characters in total
+// secrets.h
+#define MQTT_USERNAME "your-user"
+#define MQTT_PASSWORD "your-password"
 ```
 
-The connection is not encrypted. Keep it inside your home network, and do not publish your copy of the sketch with the password in it.
+- The build picks the file up by itself. Without it, fluxoino connects without a login.
+- Git ignores `secrets.h`, so the password does not end up in the repository. Never write it in another file.
+- User and password can have up to 50 characters in total.
+- Create a user just for fluxoino: the connection is not encrypted, and the password can be read from the memory of the board. Keep it inside your home network.
 
 ### MQTT topics
 
@@ -514,6 +519,7 @@ main loop                  v
 |------|---------|
 | [fluxoino/fluxoino.ino](fluxoino/fluxoino.ino) | hardware, network and main loop |
 | [fluxoino/config.h](fluxoino/config.h) | settings |
+| [fluxoino/secrets.example.h](fluxoino/secrets.example.h) | template for the broker login |
 | [fluxoino/flow_monitor.h](fluxoino/flow_monitor.h) | flow and leakage maths |
 | [fluxoino/format_decimal.h](fluxoino/format_decimal.h) | prints numbers without the floating point library |
 
@@ -573,5 +579,3 @@ ctest --test-dir build --output-on-failure
 
  [`MIT`](LICENSE) 
  
-
-*[Jorge Albuquerque](mailto:jorgealbuquerque@gmail.com) (2022)*

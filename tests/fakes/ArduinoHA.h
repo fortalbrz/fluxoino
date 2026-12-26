@@ -14,6 +14,7 @@ struct Broker {
   bool connected = false;
   bool restarted = false;                      // the next mqtt.loop() finds the connection lost and reconnects at once
   unsigned long blockMs = 0;                   // how long the next mqtt.loop() blocks (reconnect attempt)
+  std::string user, password;                  // credentials given by the sketch
   bool interruptsWereDisabledInLoop = false;   // set if the network stack ever ran without interrupts
 };
 inline Broker broker;
@@ -54,7 +55,11 @@ class HAMqtt {
  public:
   HAMqtt(EthernetClient&, HADevice&, uint8_t = 6) {}
   bool setBufferSize(uint16_t) { return true; }
-  bool begin(IPAddress) { return true; }
+  bool begin(IPAddress, const char* user = nullptr, const char* password = nullptr) {
+    sim::broker.user = user ? user : "";
+    sim::broker.password = password ? password : "";
+    return true;
+  }
   bool isConnected() const { return sim::broker.connected; }
   void onConnected(void (*callback)()) { _connectedCallback = callback; }
   void loop() {

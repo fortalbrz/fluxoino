@@ -32,5 +32,6 @@ endfunction()
 
 fluxoino_test(test_flow_monitor fluxoino/fluxoino.ino)
 fluxoino_test(test_sketch_home_assistant fluxoino/fluxoino.ino)
+fluxoino_test(test_sketch_credentials fluxoino/fluxoino.ino MQTT_USERNAME="test-user" MQTT_PASSWORD="test-password")
 fluxoino_test(test_sketch_standalone fluxoino/fluxoino.ino USE_HOME_ASSISTANT=false)
 fluxoino_test(test_wiring_sketch fluxoino_wiring_test/fluxoino_wiring_test.ino)

@@ -1,1 +1,4 @@
 build/
+
+# broker credentials (see fluxoino/secrets.example.h)
+secrets.h

@@ -77,6 +77,7 @@ uint16_t publishedFlow = NOT_PUBLISHED;
 uint16_t publishedLeakage = NOT_PUBLISHED;
 
 const uint16_t MQTT_BUFFER_SIZE = 128;  // enough for the CONNECT packet and the command topics (library default: 256)
+const uint8_t MAX_CREDENTIALS_LENGTH = 50;  // user + password that still fit in the CONNECT packet
 
 EthernetClient client;
 HADevice device(mac, sizeof(mac));
@@ -192,7 +193,14 @@ void setupNetwork() {
 
   mqtt.onConnected(onMqttConnected);
   mqtt.setBufferSize(MQTT_BUFFER_SIZE);
+  #ifdef MQTT_USERNAME
+  static_assert(sizeof(MQTT_USERNAME) > 1, "MQTT_USERNAME is empty: fill in secrets.h, or delete it if the broker needs no login");
+  static_assert(sizeof(MQTT_USERNAME) - 1 + sizeof(MQTT_PASSWORD) - 1 <= MAX_CREDENTIALS_LENGTH,
+                "the user and password are too long for MQTT_BUFFER_SIZE");
+  mqtt.begin(MQTT_BROKER_ADDRESS, MQTT_USERNAME, MQTT_PASSWORD);
+  #else
   mqtt.begin(MQTT_BROKER_ADDRESS);
+  #endif
 }
 #endif
 

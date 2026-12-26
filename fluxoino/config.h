@@ -36,6 +36,12 @@
 #ifndef MQTT_BROKER_ADDRESS
 #define MQTT_BROKER_ADDRESS IPAddress(192, 168, 68, 93)  // MQTT broker
 #endif
+// user and password of the broker, if it asks for them: see secrets.example.h
+#if !defined(MQTT_USERNAME) && defined(__has_include)
+  #if __has_include("secrets.h")
+    #include "secrets.h"
+  #endif
+#endif
 #ifndef DEVICE_MAC_ADDRESS
 #define DEVICE_MAC_ADDRESS { 0x00, 0x20, 0xFA, 0x6E, 0x34, 0x4A }  // unique per device: also identifies it in Home Assistant
 #endif
